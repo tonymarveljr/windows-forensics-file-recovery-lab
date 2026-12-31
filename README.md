@@ -50,6 +50,20 @@ The PDF recovered with DMDE and the preserved encrypted backup had the same SHA-
 
 Hash matching supports **byte-for-byte equality of these two files**. It is not by itself a substitute for a complete chain-of-custody record.
 
+## Reproducible integrity demonstration
+
+The post-lab `compare_file_integrity.py` utility compares separately supplied files using streaming SHA-256 hashing and byte counts. It does not recover, decrypt, delete, or modify file contents. Run it with the included synthetic text files, without installing third-party packages:
+
+```powershell
+python scripts/compare_file_integrity.py examples/synthetic-original.txt examples/synthetic-matching.txt
+python scripts/compare_file_integrity.py examples/synthetic-original.txt examples/synthetic-different.txt
+python -m unittest discover -s tests -v
+```
+
+The first comparison returns a match (exit status 0). The second intentionally compares files with equal byte counts but different contents and returns a mismatch (exit status 1). The unit tests verify both outcomes and reject invalid inputs. GitHub Actions runs the offline tests on Windows and Linux.
+
+See the [reproducibility guide](docs/reproducibility.md) for expected results, evidence-handling precautions, and the distinction between this demonstration and the historical lab.
+
 ## Visual evidence
 
 Eight screenshots selected from 26 original lab captures illustrate the observed results. Images are cropped for readability; a local host path in the DMDE screenshot was redacted. The images complement the [detailed findings](docs/findings.md) and [evidence register](docs/evidence-register.csv). Captions intentionally distinguish what a screenshot proves from conclusions supported by the wider experiment.
@@ -99,20 +113,26 @@ Eight screenshots selected from 26 original lab captures illustrate the observed
 ├── README.md
 ├── .gitignore
 ├── requirements.txt
+├── .github/workflows/integrity-tests.yml
+├── examples/ (three synthetic text fixtures)
 ├── scripts/
+│   ├── compare_file_integrity.py
 │   ├── odt_dictionary_demo.py
 │   └── pdf_numeric_bruteforce_demo.py
 ├── docs/
 │   ├── findings.md
-│   └── evidence-register.csv
+│   ├── evidence-register.csv
+│   └── reproducibility.md
+├── tests/
+│   └── test_compare_file_integrity.py
 └── screenshots/
     ├── README.md
     └── 8 reviewed PNG screenshots (see visual evidence above)
 ```
 
-The Python scripts are **cleaned-up, reusable versions** of the demonstrations performed during the lab. They were not independently re-tested after being refactored for this repository. They operate on local files supplied by the user and do not retrieve or target external data.
+The two password-demonstration scripts are **cleaned-up, reusable versions** of the demonstrations performed during the lab. They were not independently re-tested after being refactored for this repository. The new file-integrity utility is separately authored and tested with synthetic inputs; those tests do not validate the password-demonstration scripts or repeat the historical experiment.
 
-## Running the sample scripts
+## Running the password-demonstration scripts
 
 Use only on files you own or have explicit permission to test. Create a Python environment and install the dependencies:
 
