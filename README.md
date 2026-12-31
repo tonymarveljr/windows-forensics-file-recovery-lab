@@ -185,3 +185,7 @@ Before adding future images, check for Windows usernames, host paths, account de
 ## Academic context
 
 The experiments were carried out as part of hands-on learning in CYB/451 Computer Forensics Lab at the University of Phoenix. Any course-specific instructions and instructor-provided or licensed content remain outside this portfolio repository.
+
+## License
+
+The original reusable scripts, tests, continuous integration workflows, and synthetic example fixtures are licensed under the [MIT License](LICENSE-CODE.txt), to the extent the applicable rights may be granted. Portfolio documentation, historical findings, evidence registers, screenshots, and third-party material are outside that grant. See [Licensing and third-party material](LICENSING.md) for the precise scope.
