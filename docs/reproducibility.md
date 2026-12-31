@@ -39,7 +39,7 @@ From the repository root, use Python 3.12 or a compatible Python 3 version. The 
     python -m unittest discover -s tests -v
     ```
 
-    The tests cover a known SHA-256 value, distinct matching files, same-length different files, empty files, streaming beyond one read buffer, invalid inputs, simulated metadata changes during hashing, example CLI outcomes, and CLI error handling.
+    The tests cover a known SHA-256 value, distinct matching files, same-length different files, empty files, streaming beyond one read buffer, invalid inputs, simulated metadata changes during hashing, differing path-versus-descriptor metadata, a simulated reopened-path identity change, example CLI outcomes, and CLI error handling.
 
 ## Use with independently saved, authorized files
 
@@ -47,4 +47,4 @@ Use a preserved baseline and a candidate recovered copy on storage you control. 
 
 The comparison returns byte counts and digests without including the files' paths in successful JSON output. Exit codes are 0 for a match, 1 for a mismatch, and 2 for invalid or inaccessible inputs or a detected change during hashing. Error messages may contain local paths. Review outputs before publishing.
 
-The program opens files for reading only. Reading can still affect access-time metadata depending on the filesystem. Comparing size, modification time, change time, and file identity before and after reading can detect some concurrent changes, but is not a write blocker or a guarantee of evidence immutability. SHA-256 equality strongly supports content identity but does not establish a complete chain of custody, source attribution, or the success of a particular recovery technique. The synthetic demonstration does not validate the two historical password-demonstration helpers.
+The program opens files for reading only. Reading can still affect access-time metadata depending on the filesystem. Comparing size, modification time, change time, and file identity through open file descriptors before and after reading and after reopening the path can detect some concurrent changes, but is not a write blocker or a guarantee of evidence immutability. SHA-256 equality strongly supports content identity but does not establish a complete chain of custody, source attribution, or the success of a particular recovery technique. The synthetic demonstration does not validate the two historical password-demonstration helpers.
