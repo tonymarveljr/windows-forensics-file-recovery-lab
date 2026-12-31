@@ -83,6 +83,31 @@ class FileIntegrityTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "changed during hashing"):
                 fingerprint(sample)
 
+    def test_path_metadata_api_difference_does_not_reject_file(self):
+        sample = self.write("stable.txt", b"synthetic")
+        actual = sample.stat()
+        different_path_metadata = SimpleNamespace(**{
+            name: getattr(actual, name)
+            for name in ("st_mode", "st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")
+        })
+        different_path_metadata.st_ctime_ns += 1
+        # Model differing metadata representations from path and descriptor APIs.
+        with patch.object(Path, "stat", return_value=different_path_metadata):
+            self.assertEqual(fingerprint(sample)["sha256"],
+                             hashlib.sha256(b"synthetic").hexdigest())
+
+    def test_reopened_path_change_rejected(self):
+        sample = self.write("replaced.txt", b"synthetic")
+        actual = sample.stat()
+        changed = SimpleNamespace(**{
+            name: getattr(actual, name)
+            for name in ("st_mode", "st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")
+        })
+        changed.st_ino += 1
+        with patch("compare_file_integrity.os.fstat", side_effect=[actual, actual, changed]):
+            with self.assertRaisesRegex(ValueError, "path changed during hashing"):
+                fingerprint(sample)
+
     def test_public_examples_cli(self):
         for candidate, expected_status, expected_match in (
             ("synthetic-matching.txt", 0, True),

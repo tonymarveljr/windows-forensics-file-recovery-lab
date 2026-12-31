@@ -35,8 +35,13 @@ def fingerprint(path):
         after = os.fstat(source.fileno())
         if _identity(before) != _identity(after) or count != before.st_size:
             raise ValueError(f"File changed during hashing: {path}")
-        if _identity(after) != _identity(path.stat()):
-            raise ValueError(f"File path changed during hashing: {path}")
+        # Windows may report different metadata through stat() and fstat()
+        # for the same unchanged file. Reopen read-only and compare two
+        # descriptor-based observations instead.
+        with path.open("rb") as current:
+            current_info = os.fstat(current.fileno())
+            if not stat.S_ISREG(current_info.st_mode) or _identity(after) != _identity(current_info):
+                raise ValueError(f"File path changed during hashing: {path}")
 
     return {"bytes": count, "sha256": digest.hexdigest()}
 
