@@ -1,8 +1,28 @@
 # Windows 11 Digital Forensics: File Recovery and Anti-Forensics Analysis
 
-A hands-on, self-directed forensic testing environment built around **synthetic, user-created evidence**. The project examines how deletion methods affect recoverability, how different tools interpret deleted data, how an NTFS partition can remain recoverable after its partition entry is removed, and how weak passwords undermine otherwise strong document encryption.
+[![File integrity tests](https://github.com/tonymarveljr/windows-forensics-file-recovery-lab/actions/workflows/integrity-tests.yml/badge.svg?branch=main)](https://github.com/tonymarveljr/windows-forensics-file-recovery-lab/actions/workflows/integrity-tests.yml)
 
-> **Portfolio project:** Independently written documentation and reusable demonstration scripts derived from a controlled CYB/451 lab. This is not an upload of the university assignment, licensed lab manual, or submitted academic paper.
+Controlled Windows 11 laboratory project investigating deleted-file recovery, residual data, deleted NTFS partitions, and evidence integrity. The experiment used synthetic, user-created evidence to compare forensic tools and distinguish recovered file versions using SHA-256.
+
+> **Project scope:** Hands-on academic lab completed for CYB/451 Computer Forensics Lab. Public documentation and post-lab utilities were prepared for portfolio use, with AI-assisted implementation of the new integrity utility and automated validation. Original evidence, licensed instructions, and the submitted assignment are not included.
+
+## Project at a glance
+
+- **Evidence recovery:** Recovered a deleted JPEG and identified an earlier unencrypted ODT by matching SHA-256 digests against preserved copies.
+- **Technical troubleshooting:** Worked around a virtual-disk read error by preserving the original snapshot chain and examining an independent disk image with DMDE.
+- **Reproducible verification:** The post-lab Python file-integrity comparator includes 11 synthetic regression tests, verified through GitHub Actions on Windows and Linux.
+
+## Technical competencies
+
+| Area | Demonstrated work |
+| --- | --- |
+| Digital forensics | Deleted-file and NTFS partition analysis using Recuva, PhotoRec, TestDisk, and DMDE |
+| Evidence handling | Preservation of baseline copies, SHA-256 comparison, and evidence documentation |
+| Windows and virtualization | Windows 11, PowerShell, NTFS/GPT volumes, and VirtualBox disk-image troubleshooting |
+| Security analysis | Interpretation of deletion results and weak laboratory passwords within the scope of the tested methods |
+| Automation and validation | AI-assisted Python integrity utility, synthetic fixtures, unit testing, and cross-platform CI |
+
+[Recorded results](#results-at-a-glance) · [Visual evidence](#visual-evidence) · [Reproducible demonstration](#reproducible-integrity-demonstration) · [Detailed findings](docs/findings.md)
 
 ## Lab environment
 
@@ -34,8 +54,8 @@ The actual test documents, complete disk images, and guest virtual disks are **n
 | Free-space overwrite | `cipher /w` after JPEG deletion; Recuva standard/deep scan and PhotoRec | None of those scans recovered the JPEG | Consistent with effective overwriting in this test; **not** proof that no trace exists anywhere |
 | Secure deletion and remnants | SDelete with three passes targeted the **encrypted** ODT; Recuva and PhotoRec | Tools located an **earlier unencrypted version**, identified by SHA-256 | Demonstrates why recovered files must be identified by content/hash; does **not** establish that SDelete failed on its target |
 | Partition deletion | Deleted GPT partition with DiskPart; examined image using DMDE | Recovered the encrypted PDF from the deleted NTFS partition | Partition removal did not overwrite the file contents |
-| Partition integrity | SHA-256 against preserved encrypted backup; open with password | **Identical SHA-256**, and the recovered PDF opened with its original password | Verified byte-for-byte identity with the backup |
-| ODT dictionary test | Eight candidates, Python + `odfdecrypt` | `password123` found on attempt **6** | Weak password defeated a modern AES-256-GCM/Argon2id-protected document |
+| Partition integrity | SHA-256 against preserved encrypted backup; open with password | **Identical SHA-256**, and the recovered PDF opened with its original password | Matching digest supports byte-for-byte identity with the backup |
+| ODT dictionary test | Eight candidates, Python + `odfdecrypt` | `password123` found on attempt **6** | Weak password was recoverable despite modern AES-256-GCM/Argon2id protection; no break of the encryption algorithm was demonstrated |
 | PDF numeric brute force | Test `0000`–`9999`, Python + `pypdf` | `1234` found on attempt **1,235** in **4.29 s** | Small numeric password space was rapidly searched in the lab |
 
 ### Partition-recovery troubleshooting
